@@ -185,47 +185,4 @@ public sealed class ExtensionsTests
         Assert.Equal("Error(42)", result.ToString());
         Assert.Equal("Some(Error(42))", option.ToString());
     }
-
-    [Fact]
-    public void Choose_With_Identity_Returns_Values_Of_Some()
-    {
-        List<Option<int>> source = [new Some<int>(1), new None(), new Some<int>(2)];
-
-        var result = source.Choose(Identity);
-
-        Assert.Equal([1, 2], result);
-    }
-
-    [Fact]
-    public void Choose_Returns_Values_Of_Some()
-    {
-        List<string> source = ["1", "x", "3"];
-
-        Assert.Equal([1, 3], source.Choose(ParseInt));
-    }
-
-    [Fact]
-    public void Choose_Returns_Empty_When_All_None()
-    {
-        List<string> source = ["x", "y"];
-
-        Assert.Empty(source.Choose(ParseInt));
-    }
-
-    private static Option<int> ParseInt(string text)
-    {
-        return int.TryParse(text, out var value) ? new Some<int>(value) : default(None);
-    }
-
-    private static Option<int> Identity(Option<int> option)
-    {
-        return option;
-    }
-
-    [Fact]
-    public void Ignore_Returns_Unit()
-    {
-        Assert.Equal(default, 42.Ignore());
-        Assert.Equal(default, "text".Ignore());
-    }
 }

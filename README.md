@@ -17,25 +17,30 @@ Import the types, globally:
 
 ```csharp
 global using Functional;
+global using static Functional.Prelude;
 ```
 
 or per file:
 
 ```csharp
 using Functional;
+using static Functional.Prelude;
 ```
+
+The static import provides the `Some`, `None`, `Ok`, `Error`, `Identity`, and `Choose`
+helpers.
 
 ## Option
 
 `Option<TValue>` holds either a value, `Some`, or no value, `None`.
 
-Create an option from a `Some<T>` or `None` value; both convert implicitly to `Option<T>`:
+Create an option with `Some<T>` and `None`, or with the `Prelude` helpers:
 
 ```csharp
-Option<int> ParseInt(string text) => int.TryParse(text, out var value) ? new Some<int>(value) : default(None);
+Option<int> ParseInt(string text) => int.TryParse(text, out var value) ? Some(value) : None();
 
-Option<int> some = new Some<int>(42);
-Option<int> none = default(None);
+Option<int> some = Some(42);
+Option<int> none = None();
 
 Assert.True(some is Some<int>);
 Assert.True(none is None);
@@ -65,7 +70,7 @@ string Size(Option<int> option) => option switch
 `Map` transforms the value, `Bind` chains option-returning methods:
 
 ```csharp
-Option<int> Half(int number) => number % 2 == 0 ? new Some<int>(number / 2) : default(None);
+Option<int> Half(int number) => number % 2 == 0 ? Some(number / 2) : None();
 
 var mapped = ParseInt("42").Map(value => value * 2);    // Some(84)
 var bound = ParseInt("42").Bind(Half);                  // Some(21)
@@ -101,13 +106,13 @@ string? path = option;
 
 `Result<TValue, TError>` holds either a success value, `Ok`, or a failure value, `Error`.
 
-Create a result from an `Ok<T>` or `Error<T>` value; both convert implicitly to `Result<T, TError>`:
+Create a result with `Ok<T>` and `Error<T>`, or with the `Prelude` helpers:
 
 ```csharp
-Result<int, string> Divide(int a, int b) => b == 0 ? new Error<string>("division by zero") : new Ok<int>(a / b);
+Result<int, string> Divide(int a, int b) => b == 0 ? Error("division by zero") : Ok(a / b);
 
-Result<int, string> ok = new Ok<int>(42);
-Result<int, string> error = new Error<string>("division by zero");
+Result<int, string> ok = Ok(42);
+Result<int, string> error = Error("division by zero");
 
 Assert.True(ok is Ok<int>);
 Assert.True(error is Error<string>);
@@ -152,8 +157,8 @@ var fallback = Divide(42, 0).Default(err => err.Length);    // 16
 An option converts to a result, and a result converts to an option:
 
 ```csharp
-var result = ParseInt("42").ToResult();                        // Ok(42)
-var option = Divide(42, 0).ToOption();                         // None
+var result = ParseInt("42").ToResult();    // Ok(42)
+var option = Divide(42, 0).ToOption();     // None
 ```
 
 A nullable value, reference or struct, converts to an option or a result:
@@ -167,8 +172,8 @@ var ok = nullable.ToResult();      // Ok(42)
 `Transpose` swaps an option of a result with a result of an option:
 
 ```csharp
-Option<Result<int, string>> some = new Some<Result<int, string>>(new Ok<int>(42));
-Result<Option<int>, string> none = new Ok<Option<int>>(default(None));
+Option<Result<int, string>> some = Some<Result<int, string>>(Ok(42));
+Result<Option<int>, string> none = Ok<Option<int>>(None());
 
 var transposed = some.Transpose();    // Ok(Some(42))
 var back = none.Transpose();          // None
@@ -176,19 +181,17 @@ var back = none.Transpose();          // None
 
 ## Utilities
 
+`Identity` returns its input unchanged:
+
+```csharp
+var value = Identity(42);    // 42
+```
+
 `Choose` keeps the values of the `Some` results of a function:
 
 ```csharp
-Option<int> Identity(Option<int> option) => option;
-
-var numbers = new[] { "1", "x", "3" }.Choose(ParseInt);                                 // 1, 3
-var values = new Option<int>[] { new Some<int>(1), default(None) }.Choose(Identity);    // 1
-```
-
-`Ignore` discards a value and returns `Unit`:
-
-```csharp
-var unit = 42.Ignore();    // ()
+var values = new Option<int>[] { Some(1), None() }.Choose(Identity);    // 1
+var numbers = new[] { "1", "x", "3" }.Choose(ParseInt);                 // 1, 3
 ```
 
 ## License

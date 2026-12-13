@@ -27,7 +27,7 @@ public static class Extensions
         /// </returns>
         public Result<T, Unit> ToResult()
         {
-            return value.HasValue ? new Ok<T>(value.Value) : new Error<Unit>(default(Unit));
+            return value.HasValue ? new Ok<T>(value.Value) : new Error<Unit>(default);
         }
     }
 
@@ -157,28 +157,4 @@ public static class Extensions
             }
         }
     }
-
-    /// <summary>
-    /// Applies the given function to each element of the sequence.
-    /// Returns a sequence comprised of the results "x" for each element where the function returns <c>Some(x)</c>.
-    /// </summary>
-    /// <param name="source">The input sequence of type T.</param>
-    /// <param name="chooser">A function to transform items of type T into options of type TOutput.</param>
-    /// <returns>The result sequence.</returns>
-    public static IEnumerable<TOutput> Choose<T, TOutput>(this IEnumerable<T> source, Func<T, Option<TOutput>> chooser)
-        where T : notnull where TOutput : notnull
-    {
-        foreach (var option in source)
-        {
-            if (chooser(option) is Some<TOutput> some)
-            {
-                yield return some.Value;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Ignores the passed value.
-    /// </summary>
-    public static Unit Ignore<T>(this T _) => default;
 }
